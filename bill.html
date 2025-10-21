@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bill of Rights — IB History Bloom Module (v3)</title>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0f172a;--muted:#475569;--bg:#f6f7fb;--card:#ffffff;--accent:#2563eb;--ok:#16a34a;--warn:#dc2626;--ring:#93c5fd}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Comfortaa",system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{position:sticky;top:0;background:#1e3a8a;color:#fff;padding:16px 20px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:5}
+  header h1{margin:0;font-size:1.05rem;letter-spacing:.2px}
+  .wrap{max-width:1100px;margin:22px auto;padding:0 14px}
+  .grid{display:grid;grid-template-columns:1.25fr .95fr;gap:18px}
+  @media (max-width: 980px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border-radius:16px;box-shadow:0 8px 24px rgba(15,23,42,.08);padding:18px}
+  h2{font-size:1rem;margin:0 0 8px;color:#1e40af}
+  .sub{color:var(--muted);font-size:.9rem;margin-bottom:8px}
+  .row{display:flex;gap:8px;align-items:center}
+  .btn{border:none;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+  .btn.ghost{background:#e2e8f0;color:#0f172a}
+  .btn.secondary{background:#0ea5e9}
+  .score{font-weight:700}
+  .success{color:var(--ok)}
+  .warn{color:var(--warn)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{cursor:pointer;border:none;background:#e2e8f0;color:#0f172a;padding:8px 12px;border-radius:999px;font-weight:600}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[disabled]{opacity:.45;cursor:not-allowed}
+  .stage{display:none;margin-top:12px}
+  .stage.active{display:block}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#e2e8f0;margin-right:8px;font-size:.8rem}
+  .foot{margin-top:10px;color:var(--muted);font-size:.8rem}
+  textarea,input,select{outline:none}
+  textarea:focus,input:focus,select:focus{box-shadow:0 0 0 3px var(--ring);border-color:transparent}
+
+  /* Hoverable Bill styling */
+  details{border:1px solid #e5e7eb;border-radius:12px;overflow:visible;margin:10px 0}
+  summary{list-style:none;padding:10px 12px;background:#f1f5f9;cursor:pointer;font-weight:600}
+  summary::-webkit-details-marker{display:none}
+  .amendment{padding:12px;line-height:1.5}
+  .amendment .right{background:#f0f9ff;border-radius:8px;padding:2px 6px;position:relative}
+  /* custom floating tooltip (prevents clipping) */
+  .bor-tooltip{position:fixed;opacity:0;transform:translateY(4px);transition:opacity .16s ease, transform .16s ease;background:#0f172a;color:#fff;padding:8px 10px;border-radius:10px;max-width:min(72vw,520px);z-index:1000;pointer-events:none;box-shadow:0 10px 20px rgba(0,0,0,.22)}
+  .bor-tooltip.show{opacity:1;transform:translateY(0)}
+  .bor-tooltip .arrow{position:absolute;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid #0f172a}
+
+  /* Drag & Drop */
+  .dnd{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .bank,.dropcol{min-height:240px;border:2px dashed #cbd5e1;border-radius:12px;padding:10px}
+  .bank{background:#f8fafc}
+  .chip{background:#e0f2fe;border:1px solid #bae6fd;border-radius:999px;padding:6px 10px;margin:6px;display:inline-flex;gap:6px;align-items:center;cursor:grab}
+  .chip:focus{outline:3px solid var(--ring)}
+  .drop{background:#ffffff;border-radius:10px;padding:8px 10px;margin:8px 0;border:1px dashed #cbd5e1;min-height:44px}
+  .drop.filled{border-style:solid;background:#ecfeff}
+  .drop .label{font-weight:700}
+  .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;background:#111827;color:#fff;border-radius:6px;padding:2px 6px;font-size:.75rem}
+  .status{font-size:.85rem}
+</style>
+</head>
+<body>
+<header><h1>Bill of Rights — Interactive Bloom Ladder (IB History, v3)</h1></header>
+<main class="wrap grid" aria-live="polite">
+  <section class="card" id="content">
+    <h2>Bloom Progression</h2>
+    <p class="sub">Advance through six levels. Each unlocks only after completing the current task. All interactions work with mouse, touch, and keyboard (<span class="kbd">Tab</span>, <span class="kbd">Enter</span>, <span class="kbd">Space</span>).</p>
+
+    <nav class="tabs" role="tablist" aria-label="Bloom levels">
+      <button class="tab" role="tab" aria-selected="true" id="t-remember">1 Remember</button>
+      <button class="tab" role="tab" aria-selected="false" id="t-understand" disabled>2 Understand</button>
+      <button class="tab" role="tab" aria-selected="false" id="t-apply" disabled>3 Apply (Drag & Drop)</button>
+      <button class="tab" role="tab" aria-selected="false" id="t-analyze" disabled>4 Analyze</button>
+      <button class="tab" role="tab" aria-selected="false" id="t-evaluate" disabled>5 Evaluate</button>
+      <button class="tab" role="tab" aria-selected="false" id="t-create" disabled>6 Create</button>
+    </nav>
+
+    <!-- Remember -->
+    <section class="stage active" id="s-remember">
+      <h2><span class="badge">Level 1</span>Remember</h2>
+      <p class="sub">Choose the correct amendment.</p>
+      <ol id="remember-quiz">
+        <li>Freedom of speech and press
+          <div class="row"><select aria-label="Q1"><option value="">— choose —</option><option>Amendment I</option><option>Amendment II</option><option>Amendment IV</option></select></div>
+        </li>
+        <li>Protection against unreasonable searches & seizures
+          <div class="row"><select aria-label="Q2"><option value="">— choose —</option><option>Amendment III</option><option>Amendment IV</option><option>Amendment VIII</option></select></div>
+        </li>
+        <li>Right to counsel & speedy public trial
+          <div class="row"><select aria-label="Q3"><option value="">— choose —</option><option>Amendment VI</option><option>Amendment VII</option><option>Amendment X</option></select></div>
+        </li>
+      </ol>
+      <div class="row"><button class="btn" id="grade-remember">Check answers</button><span class="score" id="score-remember"></span></div>
+      <p class="foot">Score 3/3 to unlock <strong>Understand</strong>.</p>
+    </section>
+
+    <!-- Understand -->
+    <section class="stage" id="s-understand">
+      <h2><span class="badge">Level 2</span>Understand</h2>
+      <p class="sub">Hover the blue highlights in the Bill (at right). Paraphrase a clause in 2–3 sentences.</p>
+      <textarea id="u-input" rows="5" style="width:100%;border-radius:10px;border:1px solid #cbd5e1;padding:10px" placeholder="E.g., The Fourth Amendment means…"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="lock-understand">Submit</button><span class="status" id="u-status"></span></div>
+    </section>
+
+    <!-- Apply (Drag & Drop + Keyboard Assign) -->
+    <section class="stage" id="s-apply">
+      <h2><span class="badge">Level 3</span>Apply — Drag & Drop Scenarios</h2>
+      <p class="sub">Drag chips to a target OR select a chip then a target to assign (keyboard friendly).</p>
+      <div class="dnd">
+        <div class="bank" id="bank" aria-label="Scenario bank"></div>
+        <div class="dropcol" aria-label="Amendment targets">
+          <div class="drop" data-amend="Amendment I"><span class="label">Amendment I</span> — Expression/Assembly/Petition</div>
+          <div class="drop" data-amend="Amendment IV"><span class="label">Amendment IV</span> — Search & Seizure</div>
+          <div class="drop" data-amend="Amendment V"><span class="label">Amendment V</span> — Due Process/Self‑Incrimination</div>
+          <div class="drop" data-amend="Amendment VI"><span class="label">Amendment VI</span> — Criminal Trial Rights</div>
+          <div class="drop" data-amend="Amendment VIII"><span class="label">Amendment VIII</span> — Cruel & Unusual</div>
+          <div class="drop" data-amend="Amendment X"><span class="label">Amendment X</span> — Reserved Powers</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="grade-apply">Check placements</button><button class="btn ghost" id="reset-apply">Reset</button><span class="score" id="score-apply"></span></div>
+      <p class="foot">Score ≥5/6 to unlock <strong>Analyze</strong>.</p>
+    </section>
+
+    <!-- Analyze -->
+    <section class="stage" id="s-analyze">
+      <h2><span class="badge">Level 4</span>Analyze</h2>
+      <p class="sub">Pick two amendments. Get an auto‑comparison, then add one original insight.</p>
+      <div class="row"><select id="a-left"></select><select id="a-right"></select><button class="btn ghost" id="analyze-btn">Compare</button></div>
+      <div id="analysis-out" class="card" style="margin-top:10px;background:#f8fafc"></div>
+      <textarea id="a-note" rows="3" style="width:100%;border-radius:10px;border:1px solid #cbd5e1;padding:10px;margin-top:8px" placeholder="Your own insight (2–3 sentences)"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="lock-analyze">Lock & continue</button><span class="status" id="a-status"></span></div>
+    </section>
+
+    <!-- Evaluate -->
+    <section class="stage" id="s-evaluate">
+      <h2><span class="badge">Level 5</span>Evaluate</h2>
+      <p class="sub">Position + justification.</p>
+      <label>“Digital device searches at the border should require a warrant.”</label>
+      <input type="range" id="e-slider" min="0" max="100" value="50" style="width:100%" />
+      <textarea id="e-arg" rows="5" style="width:100%;border-radius:10px;border:1px solid #cbd5e1;padding:10px;margin-top:6px" placeholder="Argue with constitutional reasoning and (optional) precedent."></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="lock-evaluate">Submit evaluation</button><span class="status" id="e-status"></span></div>
+    </section>
+
+    <!-- Create -->
+    <section class="stage" id="s-create">
+      <h2><span class="badge">Level 6</span>Create</h2>
+      <p class="sub">Draft a new amendment. Export or copy.</p>
+      <input id="c-title" placeholder="Short title (e.g., Data Privacy Amendment)" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px" />
+      <textarea id="c-text" rows="6" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin-top:8px" placeholder="Be precise: scope, limits, government obligations, enforcement."></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="export-create">Export JSON</button><button class="btn secondary" id="copy-create">Copy to clipboard</button><span class="status" id="export-status"></span></div>
+    </section>
+  </section>
+
+  <aside class="card" id="bill">
+    <h2>Bill of Rights (Hover to Gloss)</h2>
+    <p class="sub">Original text with hoverable plain‑English glosses.</p>
+    <details open>
+      <summary>Amendment I — Religion, Expression, Assembly, Petition</summary>
+      <div class="amendment">Congress shall make no law respecting an <span class="right" data-plain="Government may not establish an official church or favor one religion over others.">establishment of religion</span>, or prohibiting the <span class="right" data-plain="People may practice their religion freely.">free exercise</span> thereof; or abridging the <span class="right" data-plain="Speak and publish opinions without government censorship, within lawful limits.">freedom of speech, or of the press</span>; or the right of the people <span class="right" data-plain="Gather in groups peacefully.">peaceably to assemble</span>, and to <span class="right" data-plain="Ask the government to fix problems.">petition the Government for a redress of grievances</span>.</div>
+    </details>
+    <details><summary>Amendment II — Arms</summary><div class="amendment">A well regulated Militia … the right of the people to <span class="right" data-plain="Individuals may possess and carry weapons, subject to regulation.">keep and bear Arms</span>, shall not be infringed.</div></details>
+    <details><summary>Amendment III — Quartering</summary><div class="amendment">No Soldier shall … be <span class="right" data-plain="Troops cannot live in your home without consent in peacetime.">quartered in any house</span> …</div></details>
+    <details><summary>Amendment IV — Search & Seizure</summary><div class="amendment">The right of the people … against <span class="right" data-plain="Police need good reasons and usually a judge’s warrant.">unreasonable searches and seizures</span> … no Warrants shall issue, but upon <span class="right" data-plain="Specific facts showing a good reason.">probable cause</span>, particularly describing the <span class="right" data-plain="Warrants must specify where and what.">place to be searched and things to be seized</span>.</div></details>
+    <details><summary>Amendment V — Due Process</summary><div class="amendment">… not be <span class="right" data-plain="Tried twice for the same offense.">twice put in jeopardy</span>; … not be compelled to be <span class="right" data-plain="You don’t have to testify against yourself.">a witness against himself</span>; … not be deprived of life, liberty, or property <span class="right" data-plain="Government must use fair legal procedures.">without due process of law</span>; … property not taken <span class="right" data-plain="If taken for public use, government must pay fairly.">without just compensation</span>.</div></details>
+    <details><summary>Amendment VI — Criminal Trial Rights</summary><div class="amendment">… the right to a <span class="right" data-plain="No excessive delays.">speedy</span> and <span class="right" data-plain="Open to the public.">public</span> trial by an <span class="right" data-plain="Unbiased, from correct locale.">impartial jury</span>; informed of charges; confront witnesses; obtain witnesses; <span class="right" data-plain="Right to an attorney.">Assistance of Counsel</span>.</div></details>
+    <details><summary>Amendment VII — Civil Jury</summary><div class="amendment">… the right of <span class="right" data-plain="Jury decides civil cases over a threshold.">trial by jury</span> shall be preserved.</div></details>
+    <details><summary>Amendment VIII — Punishments</summary><div class="amendment"><span class="right" data-plain="Bail/fines must be reasonable.">Excessive bail or fines</span> … nor <span class="right" data-plain="Punishments cannot be barbaric or wildly disproportionate.">cruel and unusual punishments</span>.</div></details>
+    <details><summary>Amendment IX — Unenumerated Rights</summary><div class="amendment">The enumeration of certain rights … shall not deny or disparage <span class="right" data-plain="People keep other rights not listed.">others retained by the people</span>.</div></details>
+    <details><summary>Amendment X — Federalism</summary><div class="amendment">Powers not delegated to the United States … are <span class="right" data-plain="If the Constitution doesn’t give a power to the federal government, it stays with the states or the people.">reserved to the States or the people</span>.</div></details>
+    <p class="foot">Hover highlights provide accessible paraphrases. Keyboard users: use <span class="kbd">Tab</span> to focus a clause, then <span class="kbd">Shift+F10</span> (or long‑press) for native tooltip if needed.</p>
+  </aside>
+</main>
+
+<script>
+  // Persistent state (per session)
+  const state = JSON.parse(sessionStorage.getItem('bor-v3')||'{}');
+  function save(){ sessionStorage.setItem('bor-v3', JSON.stringify(state)); }
+
+  // Tabs activation and gating
+  const stages = ["remember","understand","apply","analyze","evaluate","create"];
+  function activate(id){
+    document.querySelectorAll('.stage').forEach(s=>s.classList.remove('active'));
+    document.getElementById(`s-${id}`).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected','false'));
+    document.getElementById(`t-${id}`).setAttribute('aria-selected','true');
+  }
+  stages.forEach(s=>{
+    const btn = document.getElementById(`t-${s}`);
+    btn && (btn.onclick=()=>activate(s));
+    if(state[`unlock-${s}`]) btn.disabled=false;
+  });
+  // restore last stage
+  if(state.last){ activate(state.last); } else { activate('remember'); }
+
+  // Remember
+  const correctRemember=["Amendment I","Amendment IV","Amendment VI"];
+  document.getElementById('grade-remember').onclick=()=>{
+    const selects=[...document.querySelectorAll('#remember-quiz select')];
+    let score=0; selects.forEach((el,i)=>{ if(el.value===correctRemember[i]) score++; });
+    const out=document.getElementById('score-remember');
+    out.textContent=`${score}/3`; out.className='score ' + (score===3?'success':'warn');
+    if(score===3){
+      state['unlock-understand']=true; save();
+      document.getElementById('t-understand').disabled=false; activate('understand'); state.last='understand'; save();
+    }
+  };
+
+  // Understand
+  document.getElementById('lock-understand').onclick=()=>{
+    const val=document.getElementById('u-input').value.trim();
+    const status=document.getElementById('u-status');
+    if(val.length<60){ status.textContent='Please write 2–3 sentences (≈60+ chars).'; status.className='status warn'; return; }
+    status.textContent='Saved.'; status.className='status success';
+    state['unlock-apply']=true; save();
+    document.getElementById('t-apply').disabled=false; activate('apply'); state.last='apply'; save();
+  };
+
+  // Apply — Drag & Drop with keyboard assignment
+  const scenarios=[
+    {text:'Students stage a peaceful walkout to protest a policy.', amend:'Amendment I'},
+    {text:'Officers search a phone without a warrant.', amend:'Amendment IV'},
+    {text:'A suspect remains silent during questioning.', amend:'Amendment V'},
+    {text:'A defendant demands an attorney.', amend:'Amendment VI'},
+    {text:'Court sets a billion‑dollar fine for littering.', amend:'Amendment VIII'},
+    {text:'State passes a law on schools not mentioned in the Constitution.', amend:'Amendment X'}
+  ];
+  const bank=document.getElementById('bank');
+  const drops=[...document.querySelectorAll('.drop')];
+  let selectedChip=null; // for keyboard assign
+
+  function chipEl(id,text,amend){
+    const d=document.createElement('button');
+    d.type='button'; d.className='chip'; d.id=id; d.textContent=text; d.setAttribute('data-amend',amend);
+    d.draggable=true; d.addEventListener('dragstart',ev=>ev.dataTransfer.setData('text/plain', d.id));
+    d.addEventListener('click',()=>{ selectedChip=d; drops.forEach(x=>x.classList.add('focusable')); });
+    return d;
+  }
+
+  function buildBank(){
+    bank.innerHTML=''; selectedChip=null; drops.forEach(x=>x.classList.remove('focusable'));
+    scenarios.forEach((s,i)=> bank.appendChild(chipEl('sc-'+i, s.text, s.amend)) );
+  }
+  buildBank();
+
+  drops.forEach(d=>{
+    d.addEventListener('dragover',ev=>ev.preventDefault());
+    d.addEventListener('drop',ev=>{ev.preventDefault(); placeChip(document.getElementById(ev.dataTransfer.getData('text/plain')), d);});
+    d.addEventListener('click',()=>{ if(selectedChip) { placeChip(selectedChip, d); selectedChip=null; drops.forEach(x=>x.classList.remove('focusable')); }});
+  });
+
+  function placeChip(chip,target){
+    if(!chip||!target) return;
+    // ensure only one chip per target; move any existing back to bank
+    const existing=target.querySelector('.chip');
+    if(existing) bank.appendChild(existing);
+    target.appendChild(chip); target.classList.add('filled');
+  }
+
+  document.getElementById('reset-apply').onclick=()=>{ drops.forEach(d=>{ d.classList.remove('filled'); d.querySelectorAll('.chip').forEach(c=>bank.appendChild(c)); }); };
+
+  document.getElementById('grade-apply').onclick=()=>{
+    let correct=0; const total=scenarios.length;
+    drops.forEach(d=>{ const c=d.querySelector('.chip'); if(c && c.getAttribute('data-amend')===d.getAttribute('data-amend')) correct++; });
+    const out=document.getElementById('score-apply');
+    out.textContent=`${correct}/${total}`; out.className='score ' + (correct>=5?'success':'warn');
+    if(correct>=5){ state['unlock-analyze']=true; save(); document.getElementById('t-analyze').disabled=false; activate('analyze'); state.last='analyze'; save(); }
+  };
+
+  // Analyze
+  const amends=['Amendment I','Amendment II','Amendment III','Amendment IV','Amendment V','Amendment VI','Amendment VII','Amendment VIII','Amendment IX','Amendment X'];
+  const meta={
+    'Amendment I':'Expression, religion, assembly, petition',
+    'Amendment II':'Arms and militia',
+    'Amendment III':'Quartering soldiers',
+    'Amendment IV':'Search and seizure; warrants and probable cause',
+    'Amendment V':'Due process, self‑incrimination, double jeopardy, takings',
+    'Amendment VI':'Criminal trial rights (jury, counsel, confrontation, speedy/public)',
+    'Amendment VII':'Civil jury trials',
+    'Amendment VIII':'Excessive bail/fines; cruel and unusual punishments',
+    'Amendment IX':'Unenumerated rights',
+    'Amendment X':'Reserved powers to states/people'
+  };
+  const leftSel=document.getElementById('a-left');
+  const rightSel=document.getElementById('a-right');
+  amends.forEach(a=>{ let o=document.createElement('option'); o.textContent=a; leftSel.appendChild(o); let o2=document.createElement('option'); o2.textContent=a; rightSel.appendChild(o2); });
+
+  document.getElementById('analyze-btn').onclick=()=>{
+    const L=leftSel.value, R=rightSel.value, out=document.getElementById('analysis-out');
+    if(!L||!R||L===R){ out.textContent='Choose two different amendments.'; return; }
+    out.innerHTML=`<strong>${L}</strong>: ${meta[L]}<br><strong>${R}</strong>: ${meta[R]}<hr><em>Overlap:</em> Both limit government power and protect rights. <em>Difference:</em> ${L} focuses on ${meta[L].toLowerCase()}, while ${R} focuses on ${meta[R].toLowerCase()}.`;
+  };
+  document.getElementById('lock-analyze').onclick=()=>{
+    const note=document.getElementById('a-note').value.trim(); const status=document.getElementById('a-status');
+    if(note.length<40){ status.textContent='Add an original insight (≥40 chars).'; status.className='status warn'; return; }
+    status.textContent='Saved.'; status.className='status success';
+    state['unlock-evaluate']=true; save(); document.getElementById('t-evaluate').disabled=false; activate('evaluate'); state.last='evaluate'; save();
+  };
+
+  // Evaluate
+  document.getElementById('lock-evaluate').onclick=()=>{
+    const val=document.getElementById('e-arg').value.trim(); const st=document.getElementById('e-status');
+    if(val.length<60){ st.textContent='Please write ≈3–4 sentences (≥60 chars).'; st.className='status warn'; return; }
+    st.textContent='Saved.'; st.className='status success';
+    state['unlock-create']=true; save(); document.getElementById('t-create').disabled=false; activate('create'); state.last='create'; save();
+  };
+
+  // Create — export & copy
+  document.getElementById('export-create').onclick=()=>{
+    const payload={title:document.getElementById('c-title').value.trim(), text:document.getElementById('c-text').value.trim(), timestamp:new Date().toISOString()};
+    const out=document.getElementById('export-status');
+    if(!payload.title||!payload.text){ out.textContent='Add a title and text first.'; out.className='status warn'; return; }
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='new-amendment-draft.json'; a.click(); URL.revokeObjectURL(url);
+    out.textContent='Exported draft (JSON).'; out.className='status success';
+  };
+  document.getElementById('copy-create').onclick=async()=>{
+    const title=document.getElementById('c-title').value.trim();
+    const text=document.getElementById('c-text').value.trim();
+    const out=document.getElementById('export-status');
+    if(!title||!text){ out.textContent='Add a title and text first.'; out.className='status warn'; return; }
+    try{ await navigator.clipboard.writeText(`# ${title}\n\n${text}`); out.textContent='Copied to clipboard.'; out.className='status success'; }
+    catch(e){ out.textContent='Clipboard not permitted — use Export JSON.'; out.className='status warn'; }
+  };
+// Floating tooltip logic (prevents clipping inside details)
+  (function(){
+    const tip=document.createElement('div'); tip.className='bor-tooltip';
+    const text=document.createElement('div'); text.className='txt';
+    const arrow=document.createElement('div'); arrow.className='arrow';
+    tip.appendChild(text); tip.appendChild(arrow); document.body.appendChild(tip);
+
+    function positionTip(el){
+      // ensure measurable size before positioning
+      tip.style.left='-9999px'; tip.style.top='-9999px';
+      const r=el.getBoundingClientRect();
+      // preferred below
+      tip.style.display='block';
+      const vw=window.innerWidth, vh=window.innerHeight;
+      const margin=10;
+      // compute text first
+      const tw=tip.offsetWidth, th=tip.offsetHeight;
+      let top=r.bottom+margin, place='below';
+      if(top+th+8>vh){ top=r.top-th-margin; place='above'; }
+      let left=r.left + r.width/2 - (tw/2);
+      left=Math.max(8, Math.min(left, vw - tw - 8));
+      tip.style.top=Math.max(8, top)+'px';
+      tip.style.left=left+'px';
+      // place arrow
+      const arrowX = r.left + r.width/2 - left - 6; // 6 = half arrow width
+      arrow.style.left = Math.max(8, Math.min(arrowX, tw-8))+'px';
+      arrow.style.top = (place==='below') ? '-6px' : (th-1)+'px';
+      arrow.style.transform = (place==='below') ? 'rotate(180deg)' : 'none';
+    }
+
+    function show(el){ text.textContent = el.getAttribute('data-plain')||''; tip.classList.add('show'); positionTip(el); }
+    function hide(){ tip.classList.remove('show'); tip.style.display=''; }
+
+    document.querySelectorAll('.amendment .right').forEach(el=>{
+      el.addEventListener('mouseenter',()=>show(el));
+      el.addEventListener('mousemove',()=>positionTip(el));
+      el.addEventListener('mouseleave',hide);
+      el.addEventListener('focusin',()=>show(el));
+      el.addEventListener('focusout',hide);
+      el.setAttribute('tabindex','0');
+      el.setAttribute('role','button');
+      el.setAttribute('aria-describedby','');
+    });
+  })();
+</script>
+</body>
+</html>
